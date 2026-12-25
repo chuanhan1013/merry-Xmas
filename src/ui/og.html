@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8">
+<!-- source of public/og.jpg (1200x630). Render with: node src/ui/og.cjs  (needs playwright; uses public/fonts) -->
+<style>
+@font-face{font-family:Dela;src:url(../../public/fonts/dela.woff2)}
+@font-face{font-family:Bungee;src:url(../../public/fonts/bungee.woff2)}
+@font-face{font-family:Round;src:url(../../public/fonts/round.woff2);font-weight:400 900}
+body{margin:0;width:1200px;height:630px;overflow:hidden;background:#04030f}canvas{display:block}
+</style><canvas id="c" width="1200" height="630"></canvas>
+<script>
+const W = 1200, H = 630, x = c.getContext('2d'), HOR = 492
+let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647
+const cv = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h })
+const L1 = '\u4eca\u665a\uff0c\u6574\u5ea7\u57ce\u5e02\u7684', L2 = '\u770b\u677f\u90fd\u662f\u4f60'
+Promise.all([document.fonts.load('80px Dela', L1 + L2), document.fonts.load('40px Bungee', 'ADMIT'), document.fonts.load('700 20px Round', L1)]).then(() => {
+  const scene = cv(W, HOR), g = scene.getContext('2d')
+  let k = g.createLinearGradient(0, 0, 0, HOR); k.addColorStop(0, '#04030f'); k.addColorStop(.7, '#0d0830'); k.addColorStop(1, '#1b1050'); g.fillStyle = k; g.fillRect(0, 0, W, HOR)
+  // city: blocks of dark facades with a few lit windows and thin vertical signs
+  for (let layer = 0; layer < 2; layer++) for (let bx = -20; bx < W;) {
+    const w = 46 + R() * 80, h = (layer ? 150 : 250) + R() * 190; g.fillStyle = layer ? '#0b0724' : '#130d38'; g.fillRect(bx, HOR - h, w, h)
+    for (let wy = HOR - h + 12; wy < HOR - 16; wy += 15) for (let wx = bx + 8; wx < bx + w - 10; wx += 12) if (R() < (layer ? .3 : .24)) { g.fillStyle = ['#ffd9a0', '#35c8ff', '#7a3cff', '#cdb8f2'][R() * 4 | 0]; g.globalAlpha = .25 + R() * .6; g.fillRect(wx, wy, 5, 8); g.globalAlpha = 1 }
+    if (layer && R() < .6) { const sh = 60 + R() * 90, sx = bx + w - 16; g.save(); g.fillStyle = ['#ff2a2a', '#35c8ff', '#7a3cff', '#d9793f'][R() * 4 | 0]; g.shadowColor = g.fillStyle; g.shadowBlur = 22; g.fillRect(sx, HOR - h + 20, 13, sh); g.restore() }
+    bx += w + R() * 6 }
+  // LED trees
+  const tree = (tx, r, n) => { for (let i = 0; i < n; i++) { const a = R() * 6.283, q = Math.sqrt(R()) * r, px = tx + Math.cos(a) * q * .8, py = HOR - r * 1.25 + Math.sin(a) * q; g.fillStyle = ['#3a3aff', '#5b46ff', '#7a3cff', '#35c8ff'][R() * 4 | 0]; g.globalAlpha = .55 + R() * .45; g.beginPath(); g.arc(px, py, .8 + R() * 1.7, 0, 7); g.fill() }
+    g.globalAlpha = 1; for (let i = 0; i < n / 7; i++) { g.fillStyle = '#6a5cff'; g.fillRect(tx - 5 + R() * 10, HOR - R() * r * .55, 1.8, 1.8) } }
+  for (const [tx, r] of [[34, 96], [126, 70], [1074, 70], [1166, 96]]) { k = g.createRadialGradient(tx, HOR - r * 1.25, 0, tx, HOR - r * 1.25, r * 1.6); k.addColorStop(0, 'rgba(60,50,255,.5)'); k.addColorStop(1, 'rgba(60,50,255,0)'); g.fillStyle = k; g.fillRect(tx - 200, 100, 400, HOR - 100); tree(tx, r, r * 9 | 0) }
+  // the billboard: LED panel, title rasterised to pixels, warm bulbs round the frame
+  const X = 176, Y = 66, w = 848, h = 336, P = 4
+  g.fillStyle = '#0a0720'; for (const px of [X + 150, X + w - 170]) { g.fillRect(px, Y + h, 20, HOR - Y - h) }
+  k = g.createRadialGradient(600, 240, 100, 600, 240, 640); k.addColorStop(0, 'rgba(255,60,50,.2)'); k.addColorStop(1, 'rgba(255,60,50,0)'); g.fillStyle = k; g.fillRect(0, 0, W, HOR)
+  g.fillStyle = '#15102e'; g.fillRect(X - 26, Y - 26, w + 52, h + 52); g.fillStyle = '#e0181c'; g.fillRect(X, Y, w, h)
+  const m = cv(w / P, h / P), q = m.getContext('2d'); k = q.createLinearGradient(0, 0, w / P, h / P); k.addColorStop(0, '#f2262a'); k.addColorStop(1, '#c40d1d'); q.fillStyle = k; q.fillRect(0, 0, m.width, m.height)
+  g.imageSmoothingEnabled = false; g.drawImage(m, X, Y, w, h)
+  g.fillStyle = 'rgba(60,0,10,.34)'; for (let i = 0; i < w; i += P) g.fillRect(X + i, Y, 1, h); for (let j = 0; j < h; j += P) g.fillRect(X, Y + j, w, 1)
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff6e8'; g.shadowColor = 'rgba(120,0,10,.55)'; g.shadowBlur = 0; g.shadowOffsetY = 5
+  const fit = (t, fw) => { g.font = '100px Dela'; const z = 100 * fw / g.measureText(t).width; g.font = z + 'px Dela'; return z }
+  const z1 = fit(L1, w * .8); g.fillText(L1, 600, Y + 26 + z1); const z2 = fit(L2, w * .9); g.fillText(L2, 600, Y + h - 40); g.shadowBlur = 0; g.shadowOffsetY = 0
+  for (const [a, b, n, ho] of [[X - 13, Y - 13, 48, 1], [X - 13, Y + h + 13, 48, 1], [X - 13, Y - 13, 20, 0], [X + w + 13, Y - 13, 20, 0]]) for (let i = 0; i <= n; i++) { const px = ho ? a + (w + 26) * i / n : a, py = ho ? b : b + (h + 26) * i / n; g.save(); g.shadowColor = '#ffb35a'; g.shadowBlur = 14; g.fillStyle = '#fff0cf'; g.beginPath(); g.arc(px, py, 4.200, 0, 7); g.fill(); g.restore() }
+  // compose, bloom, wet street
+  x.drawImage(scene, 0, 0); x.globalCompositeOperation = 'lighter'; x.filter = 'blur(24px) brightness(.3)'; x.drawImage(scene, 0, 0); x.filter = 'none'; x.globalCompositeOperation = 'source-over'
+  x.fillStyle = '#04030f'; x.fillRect(0, HOR, W, H - HOR)
+  const top = x.getImageData(0, 0, W, HOR), o = cv(W, HOR); o.getContext('2d').putImageData(top, 0, 0)
+  for (let y = HOR; y < H; y++) { const d = y - HOR, sy = HOR - 2 - d * 3.1; if (sy < 0) break; const wob = Math.sin(y * .9) * (1 + d * .03) + Math.sin(y * .23) * (2 + d * .05); x.globalAlpha = .5 * (1 - d / 150); x.drawImage(o, 0, Math.max(0, sy - 3), W, 4, wob, y, W, 1) }
+  x.globalAlpha = 1; x.globalCompositeOperation = 'lighter'; x.filter = 'blur(9px)'; x.globalAlpha = .5; x.drawImage(c, 0, HOR + 4, W, H - HOR - 4, 0, HOR + 4, W, H - HOR - 4)
+  x.filter = 'none'; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'
+  // snow
+  for (let i = 0; i < 230; i++) { const r = .7 + R() * R() * 3; x.globalAlpha = .25 + R() * .6; x.fillStyle = '#eef'; x.beginPath(); x.arc(R() * W, R() * H, r, 0, 7); x.fill() }
+  document.title = 'done'
+})
+</script>
