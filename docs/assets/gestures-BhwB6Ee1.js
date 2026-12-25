@@ -1,4 +1,4 @@
-import{t as e}from"./index-463YLEzI.js";var t=`
+import{t as e}from"./index-SI2XSWWi.js";var t=`
 .gal-cam{position:fixed;z-index:70;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));width:176px;box-sizing:border-box;padding:8px;background:#07051a;border:2px solid #2a1f6b;border-radius:4px;color:#f3e6d6;font:14px/1.45 Round,"PingFang TC","Noto Sans TC",sans-serif;box-shadow:0 0 0 2px #04030f;opacity:0;transform:translateY(-10px);transition:opacity .3s,transform .3s;pointer-events:none}
 .gal-cam.gal-in{opacity:1;transform:none;pointer-events:auto}
 .gal-on .gal-cam{right:auto;left:calc(14px + env(safe-area-inset-left))}

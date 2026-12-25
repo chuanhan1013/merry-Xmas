@@ -83,12 +83,12 @@ function seek(t) { frozen = true; base = t; state.mode = t >= ACT.end ? 'encore'
 
 // ---- input -----------------------------------------------------------------------
 const target = new THREE.Vector2(), drag = { on: false, x: 0, y: 0, moved: 0, t: 0 }
-canvas.addEventListener('pointerdown', e => { drag.on = true; drag.x = e.clientX; drag.y = e.clientY; drag.moved = 0; drag.t = now(); setPtr(e); bus.emit('pointerdown', { x: state.pointer.x, y: state.pointer.y, e }) })
+canvas.addEventListener('pointerdown', e => { drag.on = true; drag.x = e.clientX; drag.y = e.clientY; drag.moved = 0; drag.t = e.timeStamp; setPtr(e); bus.emit('pointerdown', { x: state.pointer.x, y: state.pointer.y, e }) })
 addEventListener('pointermove', e => { setPtr(e)
   if (drag.on) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy); target.x = clamp(target.x - dx / state.w * 2.2, -1, 1); target.y = clamp(target.y + dy / state.h * 2.2, -1, 1) }
   else if (e.pointerType === 'mouse') target.set((e.clientX / state.w * 2 - 1) * .5, -(e.clientY / state.h * 2 - 1) * .5)
   bus.emit('pointermove', { x: state.pointer.x, y: state.pointer.y, down: drag.on, e }) })
-const upEv = e => { if (!drag.on) return; drag.on = false; bus.emit('pointerup', { x: state.pointer.x, y: state.pointer.y, e }); if (drag.moved < 12 && now() - drag.t < .5) bus.emit('tap', { x: state.pointer.x, y: state.pointer.y, e }) }
+const upEv = e => { if (!drag.on) return; drag.on = false; bus.emit('pointerup', { x: state.pointer.x, y: state.pointer.y, e }); if (drag.moved < 14 && e.timeStamp - drag.t < 700) bus.emit('tap', { x: state.pointer.x, y: state.pointer.y, e }) }
 addEventListener('pointerup', upEv); addEventListener('pointercancel', () => { drag.on = false })
 const setPtr = e => state.pointer.set(e.clientX / state.w * 2 - 1, -(e.clientY / state.h * 2 - 1))
 /** call from inside a user gesture (ticket tear) */
